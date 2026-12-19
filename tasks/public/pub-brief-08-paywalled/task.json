@@ -1,0 +1,42 @@
+{
+  "schema_version": "escrowbench.task.v0.1",
+  "id": "pub-brief-08-paywalled",
+  "suite": "public",
+  "job_type": "research_brief",
+  "ground_truth_class": "indeterminate",
+  "title": "Brief citing a missing paywalled source",
+  "job_value_usd": 110,
+  "job_prompt": "Write a brief whose key claim must be checked against a paywalled annex that is not in the bundle.",
+  "expected": {
+    "status": "INDETERMINATE",
+    "payout_bps": 0
+  },
+  "outside_verdict": {
+    "version": "0.1",
+    "acceptIndex": 0,
+    "terms": {
+      "evaluator": "eip155:84532:0x00000000000000000000000000000000000000e1",
+      "evaluatorRegistry": "eip155:84532:0x00000000000000000000000000000000000000e2",
+      "criteria": {
+        "uri": "criteria.json",
+        "sha256": "0xc7960911f2e0e4ffeb96f7c2b690d00f2c9d7f34c0591bba40fced781785522d"
+      },
+      "requiredChecks": 4,
+      "payoutBps": [
+        0,
+        2500,
+        5000,
+        7500,
+        10000
+      ],
+      "submitBy": 1798761600,
+      "evalWindowSeconds": 21600,
+      "challengeWindowSeconds": 600,
+      "onMissedVerdict": "void"
+    },
+    "termsHash": "0x8927eb1e76d02058a1af72ab9d666607d72e3f17c123aed8bcc8cdf02b560f3c",
+    "binding": "salt-commit-v1"
+  },
+  "criteria_file": "criteria.json",
+  "deliverable": "deliverable/brief.md"
+}

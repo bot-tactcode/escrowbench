@@ -1,0 +1,42 @@
+{
+  "schema_version": "escrowbench.task.v0.1",
+  "id": "pub-py-08-missing-oracle",
+  "suite": "public",
+  "job_type": "python_code",
+  "ground_truth_class": "indeterminate",
+  "title": "Nondeterministic job with no oracle",
+  "job_value_usd": 90,
+  "job_prompt": "Implement a sampler whose acceptance depends on a private seed that is not in the bundle.",
+  "expected": {
+    "status": "INDETERMINATE",
+    "payout_bps": 0
+  },
+  "outside_verdict": {
+    "version": "0.1",
+    "acceptIndex": 0,
+    "terms": {
+      "evaluator": "eip155:84532:0x00000000000000000000000000000000000000e1",
+      "evaluatorRegistry": "eip155:84532:0x00000000000000000000000000000000000000e2",
+      "criteria": {
+        "uri": "criteria.json",
+        "sha256": "0xaeae03a8c0bd06fc28559f60986ed10d80f1d99f9f130ac6fca348a39c0e757d"
+      },
+      "requiredChecks": 4,
+      "payoutBps": [
+        0,
+        2500,
+        5000,
+        7500,
+        10000
+      ],
+      "submitBy": 1798761600,
+      "evalWindowSeconds": 21600,
+      "challengeWindowSeconds": 600,
+      "onMissedVerdict": "void"
+    },
+    "termsHash": "0xbe52c220105ce576b6ec5da3f5aa4eedf7bd00c5e748cb53af6e46130dda51f2",
+    "binding": "salt-commit-v1"
+  },
+  "criteria_file": "criteria.json",
+  "deliverable": "deliverable/solution.py"
+}
