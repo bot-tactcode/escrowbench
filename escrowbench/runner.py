@@ -35,9 +35,14 @@ def run_benchmark(
             halted = True
             halt_reason = str(exc)
             break
+        paid = evaluator.estimated_cost_usd > 0
         try:
             verdict = evaluator.evaluate(task)
         except Exception as exc:  # noqa: BLE001
+            if paid:
+                raise RuntimeError(
+                    f"{evaluator.name} call failed on task {task.id}: {exc}"
+                ) from exc
             verdict = VerdictResult(
                 checks_passed=0,
                 payout_bps=0,
@@ -45,6 +50,12 @@ def run_benchmark(
                 cost_usd=0.0,
                 latency_ms=0.0,
                 rationale=f"evaluator raised: {exc}",
+            )
+        if paid and _looks_like_silent_api_failure(verdict):
+            raise RuntimeError(
+                f"{evaluator.name} returned a silent zero-cost failure on task {task.id}: "
+                f"status={verdict.status} latency_ms={verdict.latency_ms} cost_usd={verdict.cost_usd} "
+                f"rationale={verdict.rationale}"
             )
         cap.add(verdict.cost_usd)
         if verdict.attestation is not None:
@@ -60,8 +71,22 @@ def run_benchmark(
     )
     board["spent_usd"] = round(cap.spent_usd, 8)
     board["max_cost_usd"] = max_cost_usd
+    paid = evaluator.estimated_cost_usd > 0
+    if paid and scores and board.get("error_count", 0) == len(scores):
+        raise RuntimeError(
+            f"{evaluator.name} produced ERROR on every scored task; refusing a $0 scorecard"
+        )
+    if paid and scores and all(item.cost_usd == 0.0 and item.latency_ms == 0.0 for item in scores):
+        raise RuntimeError(
+            f"{evaluator.name} returned zero latency and zero cost on every scored task; "
+            "refusing a silent $0 scorecard"
+        )
     write_scoreboard(board, output_prefix)
     return board
+
+
+def _looks_like_silent_api_failure(verdict: VerdictResult) -> bool:
+    return verdict.latency_ms == 0.0 and verdict.cost_usd == 0.0
 
 
 def write_scoreboard(board: dict, output_prefix: str | Path) -> None:

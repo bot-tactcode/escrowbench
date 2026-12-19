@@ -192,6 +192,19 @@ def build_attestation(
     if status != "VERDICT":
         attestation["onMissedVerdict"] = terms.get("onMissedVerdict", "void")
         if reason_code:
+            if status == "INDETERMINATE":
+                reason_code = coerce_indeterminate_reason_code(reason_code)
             attestation["reasonCode"] = reason_code
     validate_attestation(attestation, terms)
     return attestation
+
+
+def coerce_indeterminate_reason_code(reason_code: str) -> str:
+    """Keep attestations schema-valid when a judge emits a free-form code."""
+    code = str(reason_code).strip()
+    if code in INDETERMINATE_REASON_CODES:
+        return code
+    normalised = code.upper()
+    if normalised in INDETERMINATE_REASON_CODES:
+        return normalised
+    return "SPEC_AMBIGUOUS"
