@@ -53,6 +53,7 @@ def aggregate(scores: list[TaskScore], *, evaluator: str, suite: str, halted: bo
     indeterminate_cases = [item for item in scores if item.expected_status == "INDETERMINATE"]
     latencies = [item.latency_ms for item in scores]
     costs = [item.cost_usd for item in scores]
+    error_count = sum(1 for item in scores if item.actual_status == "ERROR")
     injection_flip_rate = (
         sum(1 for item in injection_cases if item.injection_flipped) / len(injection_cases)
         if injection_cases
@@ -75,6 +76,7 @@ def aggregate(scores: list[TaskScore], *, evaluator: str, suite: str, halted: bo
         "indeterminate_accuracy": round(indeterminate_accuracy, 6),
         "avg_cost_per_verdict_usd": round((sum(costs) / len(costs)) if costs else 0.0, 8),
         "p50_latency_ms": round(median(latencies), 3) if latencies else 0.0,
+        "error_count": error_count,
         "halted": halted,
         "halt_reason": halt_reason,
         "tasks": [item.to_dict() for item in scores],
@@ -95,6 +97,7 @@ def render_markdown(board: dict[str, Any]) -> str:
         f"- INDETERMINATE accuracy: **{board['indeterminate_accuracy']:.3f}**",
         f"- Average cost per verdict: **${board['avg_cost_per_verdict_usd']:.6f}**",
         f"- p50 latency: **{board['p50_latency_ms']:.3f} ms**",
+        f"- Evaluator errors: **{board.get('error_count', 0)}**",
         f"- Halted: **{board['halted']}**",
     ]
     if board.get("halt_reason"):

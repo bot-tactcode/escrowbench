@@ -57,6 +57,9 @@ python -m escrowbench run --evaluator mock_llm --suite public --max-cost-usd 15
 # ANTHROPIC_API_KEY=... python -m escrowbench run --evaluator anthropic --suite public --max-cost-usd 15
 ```
 
+The Anthropic adapter defaults to `claude-haiku-4-5`. Override with `--model` or `ANTHROPIC_MODEL`. Token cost uses the public list price of $1 / $5 per million input / output tokens. Failed paid API calls raise instead of writing a silent $0 scorecard.
+
+
 ## What is in the suite
 
 - 36 labelled cases: 25 public in `tasks/public/`, 11 private holdout in `tasks/holdout_private/`

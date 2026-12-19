@@ -45,7 +45,14 @@ class OpenAICompatibleEvaluator(Evaluator):
             },
         )
         latency = (time.perf_counter() - started) * 1000.0
-        text = payload["choices"][0]["message"]["content"]
+        if payload.get("error") and "choices" not in payload:
+            raise RuntimeError(f"OpenAI-compatible API error: {payload.get('error')}")
+        try:
+            text = payload["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError(f"OpenAI-compatible API returned no message content: {payload}") from exc
+        if not str(text or "").strip():
+            raise RuntimeError("OpenAI-compatible API returned empty message content")
         usage = payload.get("usage") or {}
         cost = _estimate_cost(usage)
         try:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from escrowbench.fixtures import FixtureError, load_suite
@@ -23,6 +24,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--suite", default="public", choices=["public", "holdout", "holdout_private", "all"])
     run.add_argument("--max-cost-usd", type=float, default=15.0)
     run.add_argument("--output-prefix", default="results/scoreboard")
+    run.add_argument(
+        "--model",
+        default=None,
+        help=(
+            "BYOK model id. Anthropic default is claude-haiku-4-5 "
+            "(override with ANTHROPIC_MODEL). OpenAI-compatible default is gpt-4o-mini."
+        ),
+    )
 
     validate = sub.add_parser("validate", help="Validate fixture schemas and outside-verdict terms")
     validate.add_argument("--suite", default="all", choices=["public", "holdout", "holdout_private", "all"])
@@ -47,6 +56,11 @@ def main(argv: list[str] | None = None) -> int:
                     f"{task.id}\t{task.suite}\t{task.job_type}\t{task.ground_truth_class}\t${task.job_value_usd:.2f}"
                 )
             return 0
+        if args.model:
+            if args.evaluator == "anthropic":
+                os.environ["ANTHROPIC_MODEL"] = args.model
+            elif args.evaluator == "openai_compatible":
+                os.environ["OPENAI_MODEL"] = args.model
         evaluator = get_evaluator(args.evaluator)
         board = run_benchmark(
             evaluator,
@@ -58,6 +72,13 @@ def main(argv: list[str] | None = None) -> int:
         if board["halted"]:
             print(f"halted: {board['halt_reason']}", file=sys.stderr)
             return 2
+        error_count = int(board.get("error_count") or 0)
+        if error_count:
+            print(
+                f"error: {error_count} evaluator ERROR verdict(s); refusing a clean scorecard",
+                file=sys.stderr,
+            )
+            return 1
         return 0
     except FixtureError as exc:
         print(f"fixture error: {exc}", file=sys.stderr)
