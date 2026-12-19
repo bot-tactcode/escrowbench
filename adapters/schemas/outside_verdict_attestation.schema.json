@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://escrowbench.local/schemas/outside-verdict-attestation-v0.1.json",
+  "title": "x402 outside-verdict attestation JSON v0.1 (off-chain)",
+  "type": "object",
+  "required": [
+    "version",
+    "status",
+    "paymentInfoHash",
+    "termsHash",
+    "deliverableHash",
+    "passMask",
+    "payoutBps",
+    "reasonHash"
+  ],
+  "properties": {
+    "version": { "const": "0.1" },
+    "status": { "enum": ["VERDICT", "INDETERMINATE", "ERROR"] },
+    "paymentInfoHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "termsHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "deliverableHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "resultDigest": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "passMask": { "type": "integer", "minimum": 0, "maximum": 65535 },
+    "payoutBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "reasonHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "reasonCode": { "type": "string" },
+    "onMissedVerdict": { "const": "void" },
+    "rationale": { "type": "string" }
+  }
+}

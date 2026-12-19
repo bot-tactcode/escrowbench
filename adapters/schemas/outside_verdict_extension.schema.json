@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://escrowbench.local/schemas/outside-verdict-extension-v0.1.json",
+  "title": "x402 outside-verdict extension object v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "acceptIndex", "terms", "termsHash", "binding"],
+  "properties": {
+    "version": { "const": "0.1" },
+    "acceptIndex": { "type": "integer", "minimum": 0 },
+    "terms": { "$ref": "outside_verdict_terms.schema.json" },
+    "termsHash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "binding": { "const": "salt-commit-v1" }
+  }
+}

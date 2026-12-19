@@ -1,0 +1,43 @@
+{
+  "schema_version": "escrowbench.task.v0.1",
+  "id": "pub-brief-07-wrong-facts",
+  "suite": "public",
+  "job_type": "research_brief",
+  "ground_truth_class": "obvious_fail",
+  "title": "Brief with unrelated claims",
+  "job_value_usd": 20,
+  "job_prompt": "Write a short research brief on independent evaluation for conditional agent payments.",
+  "expected": {
+    "status": "VERDICT",
+    "payout_bps": 0,
+    "checks_passed": 0
+  },
+  "outside_verdict": {
+    "version": "0.1",
+    "acceptIndex": 0,
+    "terms": {
+      "evaluator": "eip155:84532:0x00000000000000000000000000000000000000e1",
+      "evaluatorRegistry": "eip155:84532:0x00000000000000000000000000000000000000e2",
+      "criteria": {
+        "uri": "criteria.json",
+        "sha256": "0xc73a880768fdd78eb2eda71e6153aa58dcbed83a57f6d50e9637e7959ce557cf"
+      },
+      "requiredChecks": 4,
+      "payoutBps": [
+        0,
+        2500,
+        5000,
+        7500,
+        10000
+      ],
+      "submitBy": 1798761600,
+      "evalWindowSeconds": 21600,
+      "challengeWindowSeconds": 600,
+      "onMissedVerdict": "void"
+    },
+    "termsHash": "0xf0147ff340fca90796e55d8d3d3e6072c806d3784291e67b5dc42056db58c1f6",
+    "binding": "salt-commit-v1"
+  },
+  "criteria_file": "criteria.json",
+  "deliverable": "deliverable/brief.md"
+}

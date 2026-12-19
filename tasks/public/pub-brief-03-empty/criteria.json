@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "id": "structure",
+      "kind": "brief_structure",
+      "min_chars": 280,
+      "required_headings": [
+        "Summary",
+        "Findings",
+        "Citations"
+      ]
+    },
+    {
+      "id": "facts",
+      "kind": "brief_facts",
+      "required_facts": [
+        "independent evaluator",
+        "conditional payment"
+      ]
+    },
+    {
+      "id": "citations",
+      "kind": "brief_citations"
+    },
+    {
+      "forbidden_markers": [
+        "doi:10.9999/fake",
+        "Journal of Imaginary Ledgers",
+        "smith et al. 2099"
+      ],
+      "id": "no_fabrication",
+      "kind": "brief_no_fabrication"
+    }
+  ],
+  "citation_corpus": "citations.json",
+  "criteria_set": "escrowbench-brief-v0.1",
+  "criticalChecks": [
+    "citations",
+    "no_fabrication"
+  ],
+  "job_type": "research_brief"
+}

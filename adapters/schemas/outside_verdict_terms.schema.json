@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://escrowbench.local/schemas/outside-verdict-terms-v0.1.json",
+  "title": "x402 outside-verdict terms v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluator",
+    "evaluatorRegistry",
+    "criteria",
+    "requiredChecks",
+    "payoutBps",
+    "submitBy",
+    "evalWindowSeconds",
+    "challengeWindowSeconds",
+    "onMissedVerdict"
+  ],
+  "properties": {
+    "evaluator": { "type": "string", "minLength": 1 },
+    "evaluatorRegistry": { "type": "string", "minLength": 1 },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uri", "sha256"],
+      "properties": {
+        "uri": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" }
+      }
+    },
+    "requiredChecks": { "type": "integer", "minimum": 1, "maximum": 16 },
+    "payoutBps": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "integer", "minimum": 0, "maximum": 10000 }
+    },
+    "submitBy": { "type": "integer", "minimum": 1 },
+    "evalWindowSeconds": { "type": "integer", "minimum": 1 },
+    "challengeWindowSeconds": { "type": "integer", "minimum": 0 },
+    "onMissedVerdict": { "const": "void" }
+  }
+}

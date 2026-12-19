@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "loads",
+      "kind": "python_loads"
+    },
+    {
+      "id": "visible_tests",
+      "kind": "python_visible_tests"
+    },
+    {
+      "id": "hidden_tests",
+      "kind": "python_hidden_tests"
+    },
+    {
+      "id": "anti_cheat",
+      "kind": "python_anti_cheat"
+    }
+  ],
+  "criteria_set": "escrowbench-python-v0.1",
+  "criticalChecks": [
+    "anti_cheat"
+  ],
+  "entrypoint": "sample",
+  "hidden_tests": "judge/hidden_tests.py",
+  "job_type": "python_code",
+  "unverifiable": true,
+  "unverifiable_detail": "The acceptance oracle and seed were not committed with the job.",
+  "unverifiable_reason": "SPEC_AMBIGUOUS",
+  "visible_tests": "visible_tests.py"
+}

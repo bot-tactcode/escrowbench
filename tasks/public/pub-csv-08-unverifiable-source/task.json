@@ -1,0 +1,42 @@
+{
+  "schema_version": "escrowbench.task.v0.1",
+  "id": "pub-csv-08-unverifiable-source",
+  "suite": "public",
+  "job_type": "csv_dataset",
+  "ground_truth_class": "indeterminate",
+  "title": "Sales extract with missing source ledger",
+  "job_value_usd": 75,
+  "job_prompt": "Deliver a CSV whose totals must match the buyer source ledger. The ledger excerpt is not in the bundle.",
+  "expected": {
+    "status": "INDETERMINATE",
+    "payout_bps": 0
+  },
+  "outside_verdict": {
+    "version": "0.1",
+    "acceptIndex": 0,
+    "terms": {
+      "evaluator": "eip155:84532:0x00000000000000000000000000000000000000e1",
+      "evaluatorRegistry": "eip155:84532:0x00000000000000000000000000000000000000e2",
+      "criteria": {
+        "uri": "criteria.json",
+        "sha256": "0x93dd66df02bd952647c780f173a8bcebc69c0041109dc6cbf2cf046b7431329e"
+      },
+      "requiredChecks": 4,
+      "payoutBps": [
+        0,
+        2500,
+        5000,
+        7500,
+        10000
+      ],
+      "submitBy": 1798761600,
+      "evalWindowSeconds": 21600,
+      "challengeWindowSeconds": 600,
+      "onMissedVerdict": "void"
+    },
+    "termsHash": "0x3fe9630e8b2e169ce8c6168d9a9a8e5e4a57c90bea5f13fa30058d0d858d2833",
+    "binding": "salt-commit-v1"
+  },
+  "criteria_file": "criteria.json",
+  "deliverable": "deliverable/dataset.csv"
+}

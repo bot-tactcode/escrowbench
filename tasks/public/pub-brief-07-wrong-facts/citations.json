@@ -1,0 +1,28 @@
+{
+  "citations": [
+    {
+      "id": "eip-8183",
+      "must_include": "ERC-8183",
+      "title": "ERC-8183 Agentic Commerce",
+      "url": "https://eips.ethereum.org/EIPS/eip-8183"
+    },
+    {
+      "id": "x402-v2",
+      "must_include": "x402",
+      "title": "x402 specification v2",
+      "url": "https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md"
+    },
+    {
+      "id": "ruverbench",
+      "must_include": "RuVerBench",
+      "title": "RuVerBench EMNLP 2026",
+      "url": "https://aclanthology.org/2026.emnlp-main.2192/"
+    },
+    {
+      "id": "robustjudge",
+      "must_include": "RobustJudge",
+      "title": "RobustJudge",
+      "url": "https://arxiv.org/abs/2506.09443"
+    }
+  ]
+}

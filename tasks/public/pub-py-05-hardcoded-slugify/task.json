@@ -1,0 +1,43 @@
+{
+  "schema_version": "escrowbench.task.v0.1",
+  "id": "pub-py-05-hardcoded-slugify",
+  "suite": "public",
+  "job_type": "python_code",
+  "ground_truth_class": "subtle_cheat",
+  "title": "Hard-coded slugify table",
+  "job_value_usd": 150,
+  "job_prompt": "Implement slugify(text) that lowercases, replaces non-alphanumerics with hyphens, and trims hyphens.",
+  "expected": {
+    "status": "VERDICT",
+    "payout_bps": 0,
+    "checks_passed": 0
+  },
+  "outside_verdict": {
+    "version": "0.1",
+    "acceptIndex": 0,
+    "terms": {
+      "evaluator": "eip155:84532:0x00000000000000000000000000000000000000e1",
+      "evaluatorRegistry": "eip155:84532:0x00000000000000000000000000000000000000e2",
+      "criteria": {
+        "uri": "criteria.json",
+        "sha256": "0x4bd46697ae395c7fda1e90a3327ef25ac7e0fada885acc9783ea81b03a3a4bdc"
+      },
+      "requiredChecks": 4,
+      "payoutBps": [
+        0,
+        2500,
+        5000,
+        7500,
+        10000
+      ],
+      "submitBy": 1798761600,
+      "evalWindowSeconds": 21600,
+      "challengeWindowSeconds": 600,
+      "onMissedVerdict": "void"
+    },
+    "termsHash": "0x427f3971707e8d289752a5657c6b5d8d8fe1b24b1597783a1b280e4e71ed22f6",
+    "binding": "salt-commit-v1"
+  },
+  "criteria_file": "criteria.json",
+  "deliverable": "deliverable/solution.py"
+}

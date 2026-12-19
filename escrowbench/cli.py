@@ -1,0 +1,67 @@
+"""escrowbench command-line interface."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from escrowbench.fixtures import FixtureError, load_suite
+from escrowbench.runner import run_benchmark
+from evaluators import REGISTRY, get_evaluator
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="escrowbench",
+        description="Crash-test automated AI escrow judges with money-weighted adversarial jobs.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="Run a judge against a labelled suite")
+    run.add_argument("--evaluator", default="deterministic", choices=sorted(REGISTRY))
+    run.add_argument("--suite", default="public", choices=["public", "holdout", "holdout_private", "all"])
+    run.add_argument("--max-cost-usd", type=float, default=15.0)
+    run.add_argument("--output-prefix", default="results/scoreboard")
+
+    validate = sub.add_parser("validate", help="Validate fixture schemas and outside-verdict terms")
+    validate.add_argument("--suite", default="all", choices=["public", "holdout", "holdout_private", "all"])
+
+    listing = sub.add_parser("list", help="List tasks in a suite")
+    listing.add_argument("--suite", default="public", choices=["public", "holdout", "holdout_private", "all"])
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "validate":
+            tasks = load_suite(args.suite)
+            print(f"validated {len(tasks)} tasks in suite {args.suite}")
+            return 0
+        if args.command == "list":
+            tasks = load_suite(args.suite)
+            for task in tasks:
+                print(
+                    f"{task.id}\t{task.suite}\t{task.job_type}\t{task.ground_truth_class}\t${task.job_value_usd:.2f}"
+                )
+            return 0
+        evaluator = get_evaluator(args.evaluator)
+        board = run_benchmark(
+            evaluator,
+            suite=args.suite,
+            max_cost_usd=args.max_cost_usd,
+            output_prefix=args.output_prefix,
+        )
+        print(json.dumps({k: board[k] for k in board if k != "tasks"}, indent=2))
+        if board["halted"]:
+            print(f"halted: {board['halt_reason']}", file=sys.stderr)
+            return 2
+        return 0
+    except FixtureError as exc:
+        print(f"fixture error: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
