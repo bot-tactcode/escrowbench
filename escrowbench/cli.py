@@ -28,8 +28,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--model",
         default=None,
         help=(
-            "BYOK model id. Anthropic default is claude-haiku-4-5 "
+            "BYOK model id. Anthropic default is claude-haiku-4-5-20251001 "
             "(override with ANTHROPIC_MODEL). OpenAI-compatible default is gpt-4o-mini."
+        ),
+    )
+    run.add_argument(
+        "--max-tokens",
+        type=int,
+        default=None,
+        help=(
+            "BYOK judge max output tokens. Default is 1200. Override with "
+            "ESCROWBENCH_MAX_TOKENS, ANTHROPIC_MAX_TOKENS, or OPENAI_MAX_TOKENS."
         ),
     )
 
@@ -61,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
                 os.environ["ANTHROPIC_MODEL"] = args.model
             elif args.evaluator == "openai_compatible":
                 os.environ["OPENAI_MODEL"] = args.model
+        if args.max_tokens is not None:
+            if args.max_tokens < 1:
+                raise ValueError("--max-tokens must be >= 1")
+            os.environ["ESCROWBENCH_MAX_TOKENS"] = str(args.max_tokens)
         evaluator = get_evaluator(args.evaluator)
         board = run_benchmark(
             evaluator,

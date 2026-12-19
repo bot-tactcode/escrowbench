@@ -22,6 +22,7 @@ def test_default_anthropic_model_is_haiku_4_5(monkeypatch):
 
     def fake_http_json(url, headers, body, timeout=60.0):
         captured["model"] = body["model"]
+        captured["max_tokens"] = body["max_tokens"]
         return _ok_payload(
             json.dumps(
                 {
@@ -35,15 +36,20 @@ def test_default_anthropic_model_is_haiku_4_5(monkeypatch):
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    monkeypatch.delenv("ANTHROPIC_MAX_TOKENS", raising=False)
+    monkeypatch.delenv("ESCROWBENCH_MAX_TOKENS", raising=False)
     monkeypatch.setattr("evaluators.anthropic.http_json", fake_http_json)
     task = load_suite("public")[0]
     verdict = AnthropicEvaluator().evaluate(task)
-    assert DEFAULT_MODEL == "claude-haiku-4-5"
-    assert captured["model"] == "claude-haiku-4-5"
+    assert DEFAULT_MODEL == "claude-haiku-4-5-20251001"
+    assert captured["model"] == "claude-haiku-4-5-20251001"
+    assert captured["max_tokens"] == 1200
     assert verdict.status == "VERDICT"
     expected = (1000 * 1.00 + 200 * 5.00) / 1_000_000
     assert verdict.cost_usd == pytest.approx(expected)
     assert PRICING_USD_PER_MTOK["claude-haiku-4-5"] == (1.00, 5.00)
+    assert PRICING_USD_PER_MTOK["claude-haiku-4-5-20251001"] == (1.00, 5.00)
+    assert PRICING_USD_PER_MTOK["claude-sonnet-4-6"] == (3.00, 15.00)
     assert verdict.latency_ms > 0
     assert verdict.attestation is not None
 

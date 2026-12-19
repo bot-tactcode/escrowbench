@@ -7,15 +7,23 @@ import time
 from adapters.outside_verdict import build_attestation
 from escrowbench.models import Task, VerdictResult
 from evaluators.base import Evaluator
-from evaluators.llm_common import build_prompt, env_first, http_json, parse_model_json, result_from_model
+from evaluators.llm_common import (
+    build_prompt,
+    env_first,
+    http_json,
+    parse_model_json,
+    resolve_max_tokens,
+    result_from_model,
+)
 
 DEFAULT_ESTIMATE_USD = 0.05
-DEFAULT_MODEL = "claude-haiku-4-5"
+DEFAULT_MODEL = "claude-haiku-4-5-20251001"
 
-# USD per million tokens: (input, output). Public list prices for the default judge.
+# USD per million tokens: (input, output). Public list prices.
 PRICING_USD_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-haiku-4-5": (1.00, 5.00),
     "claude-haiku-4-5-20251001": (1.00, 5.00),
+    "claude-sonnet-4-6": (3.00, 15.00),
 }
 
 
@@ -28,6 +36,7 @@ class AnthropicEvaluator(Evaluator):
         if not api_key:
             raise RuntimeError("Set ANTHROPIC_API_KEY to use anthropic")
         model = env_first("ANTHROPIC_MODEL") or DEFAULT_MODEL
+        max_tokens = resolve_max_tokens("ANTHROPIC_MAX_TOKENS")
         started = time.perf_counter()
         payload = http_json(
             "https://api.anthropic.com/v1/messages",
@@ -37,7 +46,7 @@ class AnthropicEvaluator(Evaluator):
             },
             {
                 "model": model,
-                "max_tokens": 400,
+                "max_tokens": max_tokens,
                 "temperature": 0,
                 "messages": [{"role": "user", "content": build_prompt(task)}],
             },
