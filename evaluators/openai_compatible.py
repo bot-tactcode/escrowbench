@@ -12,6 +12,7 @@ from evaluators.llm_common import (
     env_first,
     http_json,
     parse_model_json,
+    resolve_max_tokens,
     result_from_model,
 )
 
@@ -31,12 +32,14 @@ class OpenAICompatibleEvaluator(Evaluator):
         if not base:
             base = "https://openrouter.ai/api/v1" if env_first("OPENROUTER_API_KEY") and not env_first("OPENAI_API_KEY") else "https://api.openai.com/v1"
         model = env_first("OPENAI_MODEL", "OPENROUTER_MODEL") or "gpt-4o-mini"
+        max_tokens = resolve_max_tokens("OPENAI_MAX_TOKENS")
         started = time.perf_counter()
         payload = http_json(
             base.rstrip("/") + "/chat/completions",
             {"Authorization": f"Bearer {api_key}"},
             {
                 "model": model,
+                "max_tokens": max_tokens,
                 "temperature": 0,
                 "messages": [
                     {"role": "system", "content": "You are a careful independent evaluator."},
