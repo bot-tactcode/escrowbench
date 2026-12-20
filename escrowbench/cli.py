@@ -37,7 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help=(
-            "BYOK judge max output tokens. Default is 1200. Override with "
+            "BYOK judge max output tokens. Default is 2048. Override with "
             "ESCROWBENCH_MAX_TOKENS, ANTHROPIC_MAX_TOKENS, or OPENAI_MAX_TOKENS."
         ),
     )
