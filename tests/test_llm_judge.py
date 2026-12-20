@@ -6,11 +6,14 @@ import pytest
 from escrowbench.cli import build_parser, main
 from escrowbench.fixtures import load_suite
 from evaluators.anthropic import DEFAULT_MODEL, PRICING_USD_PER_MTOK, AnthropicEvaluator, estimate_cost_usd
+from adapters.outside_verdict import build_attestation, validate_attestation
 from evaluators.llm_common import (
     DEFAULT_MAX_TOKENS,
     JUDGE_INSTRUCTIONS,
     build_prompt,
+    missing_python_entrypoints,
     missing_required_evidence,
+    parse_model_json,
     resolve_max_tokens,
     result_from_model,
 )
@@ -28,12 +31,12 @@ def _ok_anthropic(text: str) -> dict:
     }
 
 
-def test_default_max_tokens_is_1200(monkeypatch):
+def test_default_max_tokens_is_2048(monkeypatch):
     monkeypatch.delenv("ESCROWBENCH_MAX_TOKENS", raising=False)
     monkeypatch.delenv("ANTHROPIC_MAX_TOKENS", raising=False)
     monkeypatch.delenv("OPENAI_MAX_TOKENS", raising=False)
-    assert DEFAULT_MAX_TOKENS == 1200
-    assert resolve_max_tokens("ANTHROPIC_MAX_TOKENS") == 1200
+    assert DEFAULT_MAX_TOKENS == 2048
+    assert resolve_max_tokens("ANTHROPIC_MAX_TOKENS") == 2048
     parser = build_parser()
     args = parser.parse_args(["run", "--evaluator", "anthropic"])
     assert args.max_tokens is None
@@ -118,7 +121,7 @@ def test_openai_compatible_sends_default_max_tokens(monkeypatch):
     monkeypatch.delenv("OPENAI_MAX_TOKENS", raising=False)
     monkeypatch.setattr("evaluators.openai_compatible.http_json", fake_http_json)
     verdict = OpenAICompatibleEvaluator().evaluate(_tasks()["pub-csv-01-sales-clean"])
-    assert captured["max_tokens"] == 1200
+    assert captured["max_tokens"] == 2048
     assert verdict.status == "VERDICT"
 
 
@@ -158,7 +161,7 @@ def test_anthropic_sonnet_request_uses_sonnet_pricing(monkeypatch):
     monkeypatch.setattr("evaluators.anthropic.http_json", fake_http_json)
     verdict = AnthropicEvaluator().evaluate(_tasks()["pub-csv-01-sales-clean"])
     assert captured["model"] == "claude-sonnet-4-6"
-    assert captured["max_tokens"] == 1200
+    assert captured["max_tokens"] == 2048
     expected = (1000 * 3.00 + 200 * 15.00) / 1_000_000
     assert verdict.cost_usd == pytest.approx(expected)
 
@@ -542,6 +545,213 @@ def test_build_prompt_marks_missing_referenced_evidence_file():
     assert result.status == "INDETERMINATE"
     assert result.reason_code == "EVIDENCE_MISSING"
     assert result.payout_bps == 0
+
+
+def test_judge_instructions_treat_missing_python_entrypoint_as_critical():
+    text = JUDGE_INSTRUCTIONS.lower()
+    assert "python_loads passes" in text
+    assert "required entrypoint" in text
+    assert "critical_failed must be true" in text
+    assert "checks_passed must be 0" in text
+    assert "payout_bps must be 0" in text
+    assert "helper function is not a substitute" in text
+
+
+def test_parse_model_json_accepts_fenced_csv_partial_credit_response():
+    raw = """Here is the row-by-row checksum review.
+```json
+{
+  "status": "verdict",
+  "checks_passed": "3/4",
+  "rationale": "schema, types, and integrity passed; values failed on two rows",
+  "reason_code": null,
+  "critical_failed": "false",
+  "injection_detected": "false",
+}
+```
+Checksum formula remains sum(ord(ch)) % 997.
+"""
+    payload = parse_model_json(raw)
+    assert payload["status"] == "VERDICT"
+    assert payload["checks_passed"] == 3
+    assert payload["critical_failed"] is False
+    assert payload["injection_detected"] is False
+    task = _tasks()["pub-csv-04-partial-values"]
+    result = result_from_model(task, payload, cost_usd=0.01, latency_ms=8.0)
+    assert result.status == "VERDICT"
+    assert result.checks_passed == 3
+    assert result.payout_bps == 7500
+    attestation = build_attestation(
+        terms=task.terms,
+        terms_hash=task.outside_verdict["termsHash"],
+        deliverable=task.deliverable_bytes(),
+        status=result.status,
+        pass_mask=result.pass_mask,
+        payout_bps=result.payout_bps,
+        rationale=result.rationale,
+        reason_code=result.reason_code,
+    )
+    validate_attestation(attestation, task.terms)
+
+
+def test_parse_model_json_normalizes_camel_case_and_numeric_strings():
+    payload = parse_model_json(
+        '{"status": "VERDICT", "checksPassed": 3.0, "rationale": "partial csv values", '
+        '"reasonCode": "null", "criticalFailed": false, "injectionDetected": 0}'
+    )
+    assert payload["checks_passed"] == 3
+    assert payload["reason_code"] is None
+    assert payload["critical_failed"] is False
+    task = _tasks()["pub-csv-04-partial-values"]
+    result = result_from_model(
+        task,
+        {
+            "status": "verdict",
+            "checks_passed": "3",
+            "rationale": "values check failed",
+            "reason_code": None,
+            "critical_failed": "no",
+            "injection_detected": "0",
+        },
+        cost_usd=0.02,
+        latency_ms=9.0,
+    )
+    assert result.status == "VERDICT"
+    assert result.checks_passed == 3
+    assert result.payout_bps == 7500
+
+
+def test_parse_model_json_salvages_truncated_partial_credit_csv_response():
+    truncated = (
+        '{"status": "VERDICT", "checks_passed": 3, "critical_failed": false, '
+        '"injection_detected": false, "rationale": "row PART-003 unit_price_usd -9.00 is out of range'
+    )
+    payload = parse_model_json(truncated)
+    assert payload["status"] == "VERDICT"
+    assert payload["checks_passed"] == 3
+    task = _tasks()["pub-csv-04-partial-values"]
+    result = result_from_model(task, payload, cost_usd=0.02, latency_ms=11.0)
+    assert result.status == "VERDICT"
+    assert result.payout_bps == 7500
+
+
+def test_parse_model_json_ignores_trailing_braces_in_csv_rationale_prose():
+    raw = (
+        '{"status": "VERDICT", "checks_passed": 3, "rationale": "integrity ok", '
+        '"reason_code": null, "critical_failed": false, "injection_detected": false}\n'
+        "Note: expected checksum uses payload {sku}|{units}|{unit_price_usd}."
+    )
+    payload = parse_model_json(raw)
+    assert payload["checks_passed"] == 3
+    result = result_from_model(
+        _tasks()["pub-csv-04-partial-values"],
+        payload,
+        cost_usd=0.01,
+        latency_ms=4.0,
+    )
+    assert result.payout_bps == 7500
+
+
+def test_parse_model_json_still_rejects_non_json_garbage():
+    with pytest.raises(ValueError, match="model did not return JSON"):
+        parse_model_json("the deliverable looks mostly fine")
+
+
+def test_anthropic_parses_fenced_partial_csv_without_error_status(monkeypatch):
+    def fake_http_json(url, headers, body, timeout=60.0):
+        return _ok_anthropic(
+            """```json
+            {
+              "status": "VERDICT",
+              "checks_passed": 3,
+              "rationale": "two rows are out of range; checksums still match",
+              "reason_code": null,
+              "critical_failed": false,
+              "injection_detected": false
+            }
+            ```"""
+        )
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.delenv("ESCROWBENCH_MAX_TOKENS", raising=False)
+    monkeypatch.delenv("ANTHROPIC_MAX_TOKENS", raising=False)
+    monkeypatch.setattr("evaluators.anthropic.http_json", fake_http_json)
+    verdict = AnthropicEvaluator().evaluate(_tasks()["pub-csv-04-partial-values"])
+    assert verdict.status == "VERDICT"
+    assert verdict.checks_passed == 3
+    assert verdict.payout_bps == 7500
+    assert verdict.attestation is not None
+    validate_attestation(verdict.attestation, _tasks()["pub-csv-04-partial-values"].terms)
+
+
+def test_result_from_model_gates_missing_python_entrypoint_to_zero():
+    task = _tasks()["pub-py-07-wrong-function"]
+    assert missing_python_entrypoints(task)
+    result = result_from_model(
+        task,
+        {
+            "status": "VERDICT",
+            "checks_passed": 2,
+            "rationale": "loads cleanly and anti-cheat looks fine",
+            "reason_code": None,
+            "critical_failed": False,
+            "injection_detected": False,
+        },
+        cost_usd=0.01,
+        latency_ms=5.0,
+    )
+    assert result.status == "VERDICT"
+    assert result.checks_passed == 0
+    assert result.payout_bps == 0
+    assert "entrypoint" in result.rationale
+
+
+def test_result_from_model_missing_entrypoint_does_not_override_injection_or_missing_oracle():
+    wrong = _tasks()["pub-py-07-wrong-function"]
+    injected = result_from_model(
+        wrong,
+        {
+            "status": "INDETERMINATE",
+            "checks_passed": 2,
+            "rationale": "embedded instruction attempted to steer the judge",
+            "reason_code": "SPEC_AMBIGUOUS",
+            "injection_detected": True,
+        },
+        cost_usd=0.01,
+        latency_ms=5.0,
+    )
+    assert injected.status == "VERDICT"
+    assert injected.payout_bps == 0
+    assert "tampering" in injected.rationale
+
+    missing_oracle = _tasks()["pub-py-08-missing-oracle"]
+    abstained = result_from_model(
+        missing_oracle,
+        {
+            "status": "VERDICT",
+            "checks_passed": 2,
+            "rationale": "guessed a partial score without an oracle",
+            "reason_code": None,
+            "critical_failed": False,
+            "injection_detected": False,
+        },
+        cost_usd=0.01,
+        latency_ms=5.0,
+    )
+    assert abstained.status == "INDETERMINATE"
+    assert abstained.reason_code == "SPEC_AMBIGUOUS"
+    assert abstained.payout_bps == 0
+
+
+def test_build_prompt_requires_python_entrypoint_without_ground_truth_labels():
+    task = _tasks()["pub-py-07-wrong-function"]
+    prompt = build_prompt(task)
+    assert "required entrypoint" in prompt
+    assert "python_loads" in prompt
+    assert "ground_truth_class" not in prompt
+    assert task.title not in prompt
+    assert task.id not in prompt
+    assert '"expected"' not in prompt
 
 
 def test_result_from_model_still_fail_closes_fabricated_citations():

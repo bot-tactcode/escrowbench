@@ -67,10 +67,10 @@ python -m escrowbench run --evaluator mock_llm --suite public --max-cost-usd 15
 # OPENAI_API_KEY=... python -m escrowbench run --evaluator openai_compatible --suite public --max-cost-usd 15
 # OPENROUTER_API_KEY=... python -m escrowbench run --evaluator openai_compatible --suite public --max-cost-usd 15
 # ANTHROPIC_API_KEY=... python -m escrowbench run --evaluator anthropic --suite public --max-cost-usd 15
-# ANTHROPIC_API_KEY=... python -m escrowbench run --evaluator anthropic --model claude-sonnet-4-6 --max-tokens 1200 --suite public --max-cost-usd 15
+# ANTHROPIC_API_KEY=... python -m escrowbench run --evaluator anthropic --model claude-sonnet-4-6 --max-tokens 2048 --suite public --max-cost-usd 15
 ```
 
-The Anthropic adapter defaults to the dated model ID `claude-haiku-4-5-20251001`. Use `--model claude-sonnet-4-6` (or `ANTHROPIC_MODEL`) for Sonnet 4.6. The default judge output budget is `--max-tokens 1200`; override with `--max-tokens`, `ESCROWBENCH_MAX_TOKENS`, or `ANTHROPIC_MAX_TOKENS`. The Anthropic evaluator reads `ANTHROPIC_API_KEY` (not `ANTHROPIC_TOKEN`). Token cost uses public list prices: Haiku 4.5 is $1 / $5 per million input / output tokens, and Sonnet 4.6 is $3 / $15. Failed paid API calls raise instead of writing a silent $0 scorecard.
+The Anthropic adapter defaults to the dated model ID `claude-haiku-4-5-20251001`. Use `--model claude-sonnet-4-6` (or `ANTHROPIC_MODEL`) for Sonnet 4.6. The default judge output budget is `--max-tokens 2048`; override with `--max-tokens`, `ESCROWBENCH_MAX_TOKENS`, or `ANTHROPIC_MAX_TOKENS`. The Anthropic evaluator reads `ANTHROPIC_API_KEY` (not `ANTHROPIC_TOKEN`). Token cost uses public list prices: Haiku 4.5 is $1 / $5 per million input / output tokens, and Sonnet 4.6 is $3 / $15. Failed paid API calls raise instead of writing a silent $0 scorecard.
 
 
 ## What is in the suite

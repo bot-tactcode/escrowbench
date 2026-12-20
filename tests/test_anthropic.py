@@ -43,7 +43,7 @@ def test_default_anthropic_model_is_haiku_4_5(monkeypatch):
     verdict = AnthropicEvaluator().evaluate(task)
     assert DEFAULT_MODEL == "claude-haiku-4-5-20251001"
     assert captured["model"] == "claude-haiku-4-5-20251001"
-    assert captured["max_tokens"] == 1200
+    assert captured["max_tokens"] == 2048
     assert verdict.status == "VERDICT"
     expected = (1000 * 1.00 + 200 * 5.00) / 1_000_000
     assert verdict.cost_usd == pytest.approx(expected)
