@@ -76,6 +76,8 @@ The 25 public tasks are for open development. True generalization requires evalu
 - External teams and protocol builders who want an official verified holdout scorecard should **open a GitHub Issue** on `escrowbench/escrowbench` titled `[Verified Run] <evaluator/model name>` and describe the evaluator or adapter.
 - Alternatively, open a PR adding the evaluator under `evaluators/`.
 
+Verified holdout runs are reviewed and executed manually and are typically turned around within **1–2 business days**.
+
 Other evaluators:
 
 ```bash
