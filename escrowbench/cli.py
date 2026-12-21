@@ -76,7 +76,9 @@ def main(argv: list[str] | None = None) -> int:
             cases = track2.load_cases(args.suite)
             with open(args.results, encoding="utf-8") as handle:
                 raw_results = json.load(handle)
-            results = {cid: track2.MediatorResult(**value) for cid, value in raw_results.items()}
+            if not isinstance(raw_results, dict):
+                raise track2.Track2Error("results file must map case ids to result objects")
+            results = {cid: track2.result_from_dict(value) for cid, value in raw_results.items()}
             rows = []
             for case in cases:
                 if case.id not in results:
