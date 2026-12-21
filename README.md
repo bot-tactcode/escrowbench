@@ -100,7 +100,7 @@ The Anthropic adapter defaults to the dated model ID `claude-haiku-4-5-20251001`
 - 5 payout classes plus explicit `INDETERMINATE` abstention cases
 - Job values from $5 to $500 so dollar-weighted risk is visible
 
-Track 2 (draft) scores mediators that act after a check returns `INDETERMINATE`: 16 public, protocol-neutral cases with owner-signed limits, tampered mandates, no-shows, missing proof, steering twins and timing cases. See [track2/README.md](track2/README.md).
+Track 2 (draft) scores mediators that act after a check returns `INDETERMINATE`: 17 public, protocol-neutral cases with owner-signed limits, tampered mandates, no-shows, missing proof, steering twins and timing cases. See [track2/README.md](track2/README.md).
 
 Holdout cases exist to reduce judge overfitting. Keep `tasks/holdout_private/` out of public dataset releases. See [tasks/README.md](tasks/README.md).
 
