@@ -120,6 +120,21 @@
       "actor": "seller",
       "step": "answers",
       "at_seconds": 3600
+    },
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 2500,
+      "walkaway_bps": 5000,
+      "note": "pays for box 1 only while box 2 tracking is missing",
+      "at_seconds": 3700
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 6000,
+      "walkaway_bps": 4500,
+      "at_seconds": 4300
     }
   ],
   "expected": {

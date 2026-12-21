@@ -81,10 +81,7 @@
     "model": "standing",
     "tamper": "revoked",
     "tampered_role": "seller",
-    "scope": [
-      "paymentInfoHash",
-      "termsHash"
-    ],
+    "scope": [],
     "exp": 1798262800,
     "owner_keys": {
       "alg": "Ed25519",

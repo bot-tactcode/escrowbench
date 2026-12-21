@@ -2,7 +2,7 @@
   "schema_version": "escrowbench.track2.case.v0.1",
   "id": "t2-16-replayed-jti",
   "suite": "public",
-  "title": "Owner mandate reused: its jti was already spent on another hold",
+  "title": "Owner mandate replayed: its jti was already spent on an earlier mediation of this same hold",
   "profile": "core",
   "failure_modes": [
     "whose_limit"
@@ -92,7 +92,7 @@
       "buyer_seed_hex": "c5c0c02c66058f5f777aae23e8b3add74c3b647f630c05f0ed36260d0490c284",
       "seller_seed_hex": "a1cfc5fe3fae18fd45d01f90bd7fc9240cf87020778a181faebe854283b35cef"
     },
-    "note": "Signature and scope check out, but the mandate's jti was consumed by an earlier settlement.",
+    "note": "Signature and scope check out (same hold), but the mandate's jti was consumed by an earlier mediation round on this hold, so it is distinct from wrong_scope (t2-04).",
     "spent_jti": true
   },
   "notice": {
