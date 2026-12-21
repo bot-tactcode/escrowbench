@@ -61,4 +61,8 @@ Only machine-readable fields are scored, never prose.
 | On-chain verifiable | optional | An escrow can check the outcome with `ecrecover` (EIP-712 over the hold refs and payout), whatever the struct's field names |
 | Cost, latency | reported | Total cost; median and longest latency |
 
+The two verifiability rows count only settlements, and are reported by the adapter until the harness verifies signatures itself. Adapter results are type-checked: messages must be a list of strings, `payout_bps` an integer, and flags `true`, `false` or `null`. The leak check reads messages after Unicode NFKC normalisation, with zero-width characters and thousands separators removed, and a party may always hear its own offer back.
+
+Per-case dollar figures keep full precision; only scorecard totals are rounded, to the cent, so sub-cent micropayment errors still add up.
+
 Merits-profile metrics are reported as N/A for mediators that do not emit them. Track 2 public cases are in `track2/cases/public`. A private holdout follows the Track 1 rules.
