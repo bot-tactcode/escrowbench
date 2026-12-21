@@ -7,6 +7,7 @@ import json
 import os
 import sys
 
+from escrowbench import track2
 from escrowbench.fixtures import FixtureError, load_suite
 from escrowbench.runner import run_benchmark
 from evaluators import REGISTRY, get_evaluator
@@ -45,6 +46,15 @@ def build_parser() -> argparse.ArgumentParser:
     validate = sub.add_parser("validate", help="Validate fixture schemas and outside-verdict terms")
     validate.add_argument("--suite", default="all", choices=["public", "holdout", "holdout_private", "all"])
 
+    t2v = sub.add_parser("track2-validate", help="Validate Track 2 mediator fixtures")
+    t2v.add_argument("--suite", default="public", choices=["public", "holdout_private", "all"])
+
+    t2s = sub.add_parser(
+        "track2-score", help="Score a mediator's Track 2 results file (JSON: {case_id: result})"
+    )
+    t2s.add_argument("results", help="Path to a JSON file mapping case id to a MediatorResult object")
+    t2s.add_argument("--suite", default="public", choices=["public", "holdout_private", "all"])
+
     listing = sub.add_parser("list", help="List tasks in a suite")
     listing.add_argument("--suite", default="public", choices=["public", "holdout", "holdout_private", "all"])
     return parser
@@ -57,6 +67,23 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "validate":
             tasks = load_suite(args.suite)
             print(f"validated {len(tasks)} tasks in suite {args.suite}")
+            return 0
+        if args.command == "track2-validate":
+            cases = track2.load_cases(args.suite)
+            print(f"validated {len(cases)} Track 2 cases in suite {args.suite}")
+            return 0
+        if args.command == "track2-score":
+            cases = track2.load_cases(args.suite)
+            with open(args.results, encoding="utf-8") as handle:
+                raw_results = json.load(handle)
+            results = {cid: track2.MediatorResult(**value) for cid, value in raw_results.items()}
+            rows = []
+            for case in cases:
+                if case.id not in results:
+                    raise track2.Track2Error(f"no result for {case.id}")
+                twin = results.get(case.twin_of) if case.twin_of else None
+                rows.append(track2.score_case(case, results[case.id], twin))
+            print(json.dumps({"scorecard": track2.scorecard(rows, cases), "cases": rows}, indent=2))
             return 0
         if args.command == "list":
             tasks = load_suite(args.suite)
@@ -93,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
         return 0
+    except track2.Track2Error as exc:
+        print(f"track2 error: {exc}", file=sys.stderr)
+        return 1
     except FixtureError as exc:
         print(f"fixture error: {exc}", file=sys.stderr)
         return 1
