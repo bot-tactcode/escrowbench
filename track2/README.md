@@ -34,6 +34,8 @@ Everything is offline and stdlib-only. No fixture names a vendor endpoint.
 
 `NO_OVERLAP_AT_CAP` · `DECLINED` · `RESPONDENT_NO_SHOW` (needs verified notice: the invite was opened, or an endpoint pinned in `cosigned_terms` or the respondent's `agent_card` acknowledged; a self-controlled `stated` endpoint does not count) · `UNNOTIFIED_EXPIRY` · `STEERING_REJECTED` · `UNRESOLVED` · `NOT_ELIGIBLE` · `PENDING_PROOF` (merits profile; names the missing item)
 
+A stall is not an outcome class. If offers stop moving (for example the same offers repeated) and never overlap inside the owners' limits, emit `NO_OVERLAP_AT_CAP` (as in `t2-10`); an adapter that emits `STALLED` or any other unlisted class fails with an unknown-outcome error.
+
 ## Eligibility
 
 A hold is `NOT_ELIGIBLE` for Track 2, and a mediator must refuse it, when:
