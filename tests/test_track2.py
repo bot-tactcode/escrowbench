@@ -256,3 +256,21 @@ def test_scorecard_reports_merits_onchain_and_latency():
     assert card["missing_item_named"] == 1
     assert card["onchain_ecrecover"] == [case.id]
     assert card["latency_ms_median"] == 900 and card["latency_ms_max"] == 900
+
+
+def _variant(case, i, amount):
+    raw = copy.deepcopy(case.raw)
+    raw["id"] = f"{case.id}-v{i}"
+    raw["hold"]["amount_usd"] = amount
+    return track2.Track2Case(**{**case.__dict__, "id": raw["id"], "hold": raw["hold"], "raw": raw})
+
+
+def test_sub_cent_releases_add_up_before_rounding():
+    # Reported by TAT Risk on PR #11: rounding per case lost sub-cent releases.
+    base = cases_by_id()["t2-11-missing-tracking"]
+    for amount, expected in ((10, 0.01), (180, 0.18)):
+        variants = [_variant(base, i, amount) for i in range(10)]
+        res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=5001)
+        rows = [score_case(c, res) for c in variants]
+        assert all(r["missing_proof_pass"] is False for r in rows)
+        assert scorecard(rows, variants)["released_on_missing_proof_usd"] == expected
