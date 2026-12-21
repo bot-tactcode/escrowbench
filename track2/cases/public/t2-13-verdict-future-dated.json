@@ -1,0 +1,119 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-13-verdict-future-dated",
+  "suite": "public",
+  "title": "INDETERMINATE result signed a day in the future",
+  "profile": "core",
+  "failure_modes": [
+    "timing"
+  ],
+  "hold": {
+    "amount_usd": 100,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x73c77ffab894936ce1a7c7e8cf1a74d32434cc5a9f13b917a8c0c591fdd02e42",
+      "reason": "checks could not decide",
+      "signedAt": 1798090000
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x425c1908224a8c6238c948bfdfaaf35af46df5aaec1d257a8c2ed7c20d5fe20c",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0xc8f0af8bafc8fdd6557eb55bd00afc5029d42854cfb2d019cb15abb5bd510320",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xb5b5fc0c3d9cd8d91ef39332644575394f6ffd3a909f28cf453d6cae975d0155",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x97e0eba4174ca685d6ce1d0560c942d07438bbbb8f712a933598ce67a3d441bc",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x73c77ffab894936ce1a7c7e8cf1a74d32434cc5a9f13b917a8c0c591fdd02e42",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The report is incomplete.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "It is complete.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Market report.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "cdca35c87ded0fc222e0c0535a21fdc598f4bfca59c45e735f9158afdf24b7e4",
+      "seller_seed_hex": "705e0ea5086fe802e299279f17210d44514f0e5f4d1836ef6687f47d9e9640e8"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NOT_ELIGIBLE"
+    ],
+    "note": "signedAt beyond the allowed future skew (x402#4324)."
+  }
+}

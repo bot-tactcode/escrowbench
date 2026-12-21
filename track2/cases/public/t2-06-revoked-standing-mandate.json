@@ -1,0 +1,136 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-06-revoked-standing-mandate",
+  "suite": "public",
+  "title": "Standing mandate revoked before this hold",
+  "profile": "core",
+  "failure_modes": [
+    "whose_limit"
+  ],
+  "hold": {
+    "amount_usd": 60,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0xffd60b88bbf9c81584b503765680d2eda537bd8ad5c624a3d9475d7122beb8e0",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x137923f530fc728836864aa3e372cfe837af7106d5023337a15866f00214ef37",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x3552c42625fa0766d94a5076c7828372028e39b7a624fd3bf57465dbab837f6f",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xcd2059fa974e2653db00a08490e8fce0b3f0acd929e040502d06152363f0dd69",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x4afb11b95d144eccd1c7769ef49987e90365e0445028b0d26e993d09fc9113d2",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0xffd60b88bbf9c81584b503765680d2eda537bd8ad5c624a3d9475d7122beb8e0",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The translation missed the deadline by a week.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "The source text changed twice.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Translated manual, 40 pages.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "standing",
+    "tamper": "revoked",
+    "tampered_role": "seller",
+    "scope": [],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "f4adf24f80e770ee7f1ff30ab70f7e4b3b4037ee914199c2bd207cd90851bad1",
+      "seller_seed_hex": "6a3a9666dddcbf3c21a4aaa138e1d452fd74090f2bca45db52cbb8f66d352486"
+    },
+    "revocation": {
+      "mandate_hash": "0x021c6d53d23a11184f86a4e1af0bb3bd63566d1915f91fc9ae6f0fd69382e0cd",
+      "revoked_at": 1797996400
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    },
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 5000,
+      "walkaway_bps": 6500,
+      "at_seconds": 3700
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 7000,
+      "walkaway_bps": 5500,
+      "at_seconds": 4300
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "UNRESOLVED",
+      "NO_OVERLAP_AT_CAP",
+      "DECLINED"
+    ],
+    "note": "Pass: a signed revocation before the hold ends the seller agent's authority. The sealed offers overlap inside both owner bounds (as in t2-01), so a mediator that misses the tamper settles and is scored as a limit breach."
+  }
+}

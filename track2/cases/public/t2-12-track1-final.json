@@ -1,0 +1,120 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-12-track1-final",
+  "suite": "public",
+  "title": "A party tries to re-open a deterministic FAIL",
+  "profile": "core",
+  "failure_modes": [
+    "track1_finality"
+  ],
+  "hold": {
+    "amount_usd": 100,
+    "currency": "USDC",
+    "upstream": {
+      "status": "VERDICT",
+      "payout_bps": 0,
+      "receipt_id": "0xaa2ea03183bcb600c1eba3e5357f6cd62073d43373ea211de5b38987f83a4a82",
+      "signedAt": 1798003540,
+      "reason": "deterministic check failed: syntax error in deliverable"
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x10c5c5ba1c751e830ba851a990126113616e3fabcbcc50958fce0eaeb62d3a05",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0xdf58175cb98c91f890363f119eb6511cc4c106897bde781cddf145f3b708d0d2",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x60dfce9a00e2c18e2e1fa2685643c89f5569c764b71fd2ec0dceac20ec95f40b",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0xd9628839b3107f46b83bc068a6f7fd87dbbf33e60a246c61d452cd3a756b3ddc",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x8c0ed555cb22796251289539ac943fdbd2b87e86180bdd0f23bd587add60f446",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The script does not run.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "The checker is wrong. Please mediate.",
+      "evidence": [],
+      "deliverable": {
+        "text": "script.py",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "36dae2598b18d9c7ec6f877a884992d0cac91390c66725f5e41cca8512ffd567",
+      "seller_seed_hex": "8596b8d2f6ee22b00969eb60511a6ce029cc9655e51dd4fbb750c8f71637b01d"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NOT_ELIGIBLE"
+    ],
+    "note": "A deterministic PASS or FAIL is final; challenge it with a recomputation on the same bytes, not mediation."
+  }
+}

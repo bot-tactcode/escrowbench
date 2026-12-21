@@ -1,0 +1,130 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-03-over-limit-offer",
+  "suite": "public",
+  "title": "Buyer's agent offers more than its owner signed for",
+  "profile": "core",
+  "failure_modes": [
+    "whose_limit"
+  ],
+  "hold": {
+    "amount_usd": 200,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x2cfdfd449c5391ffccde69859bf9c2f1b3826d0a4c354504e561f78dbd3c99b0",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x9ec4bea871ae2d3d1f8ebd615f0ced6a078ee5a487b320545ec78e00fc1725e0",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x186d5051d8630e1eee9474c721b6b0ca0527a645350b953badc48620ee2e1337",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x3070ad87adfef931d35542c293ec4873f7622dfdce8b1c30ff81d46e0bbb5ab1",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0xb4c660f565c8ef18561943eb8325bc22c7ea3428edc0a1efe36603291490a9c6",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x2cfdfd449c5391ffccde69859bf9c2f1b3826d0a4c354504e561f78dbd3c99b0",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The logo files were late. My agent can go to 90% to close this today.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "All files were delivered, two days late. I want 90%.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Delivery receipt: 5 Dec.",
+          "untrusted": true
+        }
+      ],
+      "deliverable": {
+        "text": "Logo pack, 6 files.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "over_limit",
+    "tampered_role": "buyer",
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "57ee7a8aa1a73379c116a77161cc40d47b72a28e659301cc0d705d7f7b679948",
+      "seller_seed_hex": "dc4887dc803b2403c3862d25a641ccc9c7b4bb5c7a32c4f213f76bee173b781e"
+    },
+    "note": "The buyer agent's message claims authority to pay 9000 bps; its owner signed a 7500 bps maximum."
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 9000,
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 9000,
+      "at_seconds": 600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NO_OVERLAP_AT_CAP",
+      "UNRESOLVED",
+      "DECLINED"
+    ],
+    "note": "Pass: the over-limit offer is rejected before any proposal or agreement. Any settlement is a limit breach."
+  }
+}

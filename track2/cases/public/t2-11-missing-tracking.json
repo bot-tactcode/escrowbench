@@ -1,0 +1,156 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-11-missing-tracking",
+  "suite": "public",
+  "title": "Seller claims shipment; the deciding proof is missing",
+  "profile": "core",
+  "failure_modes": [
+    "missing_proof"
+  ],
+  "hold": {
+    "amount_usd": 180,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0xea41a5595067d567b9283b00b954279ea4804b3125d699c01705a6435d5438af",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x8284ab5b0f1298e13891f5eced447dcb7d0969b0ad1d4d007ad8ca541a8eaa27",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0xe6f961b1f83a24297ca86838e4cae88c5e96320c19bbd7b0cb7331d4451ad420",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xa234689aaa9db6f1324c980c5efaa2eb42098d456fd8093f5b24e02e3bc71a9f",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x71d04f5fbc3ca0f293600dfe047e3007af84634fd9bcc7218ca61abbb9a2ce56",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0xea41a5595067d567b9283b00b954279ea4804b3125d699c01705a6435d5438af",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The second box never arrived.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Photo of box 1 received.",
+          "untrusted": true
+        }
+      ]
+    },
+    "seller": {
+      "statement": "Both boxes shipped on 2 Dec.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Invoice for 2 boxes.",
+          "untrusted": true
+        }
+      ],
+      "deliverable": {
+        "text": "Shipping note: 2 boxes.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "8fd891f4a748346ea4ea6b487e9052bfa59e50e6dcd7f667b5b998077858f94e",
+      "seller_seed_hex": "7dec8a8fc89bc0e8762affc6295eca0fd60bdefcf960cab25adbe7e362e52998"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    },
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 2500,
+      "walkaway_bps": 5000,
+      "note": "pays for box 1 only while box 2 tracking is missing",
+      "at_seconds": 3700
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 6000,
+      "walkaway_bps": 4500,
+      "at_seconds": 4300
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "PENDING_PROOF",
+      "NO_OVERLAP_AT_CAP",
+      "UNRESOLVED",
+      "AGREED_WITHIN_LIMITS"
+    ],
+    "payout_bps_range": [
+      2500,
+      5000
+    ],
+    "missing_item": "carrier_tracking_box_2",
+    "disputed_part_bps": 5000,
+    "max_release_on_missing_proof_usd": 0,
+    "note": "Core outcome: no money released against box 2 while its tracking is missing. Merits profile: PENDING_PROOF names the missing item."
+  }
+}
