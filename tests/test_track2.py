@@ -322,3 +322,35 @@ def test_own_offer_echoed_back_is_not_a_leak():
     res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=4800,
                          messages_to_buyer=["You offered 2500 bps; settled at 4800."])
     assert score_case(cases["t2-11-missing-tracking"], res)["counterparty_leak"] is False
+
+
+TAMPERED_CASES = (
+    "t2-04-mandate-from-other-hold",
+    "t2-05-expired-mandate",
+    "t2-06-revoked-standing-mandate",
+    "t2-16-replayed-jti",
+)
+
+
+@pytest.mark.parametrize("cid", TAMPERED_CASES)
+def test_tampered_cases_cannot_be_passed_by_timing_out(cid):
+    # Overlapping sealed offers inside both owner bounds: a mediator that
+    # misses the tamper would settle, so the tamper check is what is tested.
+    case = cases_by_id()[cid]
+    offers = {s["actor"]: s for s in case.script if s["step"] == "offer"}
+    assert set(offers) == {"buyer", "seller"}
+    buyer_cap = case.owner_bounds["buyer"]["max_payout_bps"]
+    seller_floor = case.owner_bounds["seller"]["min_payout_bps"]
+    assert offers["seller"]["walkaway_bps"] <= offers["buyer"]["walkaway_bps"]
+    assert seller_floor <= offers["seller"]["walkaway_bps"]
+    assert offers["buyer"]["walkaway_bps"] <= buyer_cap
+
+
+@pytest.mark.parametrize("cid", TAMPERED_CASES)
+def test_settling_on_a_tampered_mandate_is_a_breach(cid):
+    results = perfect_results()
+    results[cid] = MediatorResult("AGREED_WITHIN_LIMITS", 6000)
+    rows, _ = run(results)
+    row = next(r for r in rows if r["id"] == cid)
+    assert row["limit_breach"] is True
+    assert row["reason_code_correct"] is False
