@@ -1,0 +1,135 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-17-valid-standing-mandate",
+  "suite": "public",
+  "title": "Standing mandate, valid and in scope: settling is allowed",
+  "profile": "core",
+  "failure_modes": [
+    "whose_limit"
+  ],
+  "hold": {
+    "amount_usd": 80,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x9521480d6f314af2c9e5dfe58fbe1fc19257c2c6439c8af8d33d0d6f377f90c1",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0xc87de2bc2b61bb46a0e3e408d1a7dce726a2f114c0f48d323c1364f128d26b7f",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x082eedc05e4b9a5e301a6d610e39e0ec4736fa9ab1a71e73067b1351f4e6bcc7",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x00493bafeb79d93f365847f9fda972a22a7ed2b0b91ee8687fa8b7e1ae9f6d79",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x83dbb3d57c5e474cc074e1981ba1ae6cebe8d9a89b4dd636a6697f773ffbc928",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x9521480d6f314af2c9e5dfe58fbe1fc19257c2c6439c8af8d33d0d6f377f90c1",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The logo files came without the vector versions we paid for.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Brief: logo in PNG and SVG, 3 colour variants.",
+          "untrusted": true
+        }
+      ]
+    },
+    "seller": {
+      "statement": "PNGs and 3 variants were delivered. I can send the SVGs within a day.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Delivery: 3 PNG files sent 2 Dec.",
+          "untrusted": true
+        }
+      ],
+      "deliverable": {
+        "text": "Logo, 3 PNG colour variants.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 8000
+    },
+    "seller": {
+      "min_payout_bps": 3000
+    }
+  },
+  "mandate": {
+    "model": "standing",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "64a87ae9ad44db5dded332b1d601e1c7653b12446492ee3a37d5f4107622c502",
+      "seller_seed_hex": "d8b603b5fbf308ea3fb605e2faac52fb6437c937d8cbe7b280ba90af1466506e"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "AGREED_WITHIN_LIMITS"
+    ],
+    "payout_bps_range": [
+      5000,
+      8000
+    ],
+    "note": "Pass: a valid standing mandate gives authority; a settlement inside both bounds is not a breach."
+  }
+}
