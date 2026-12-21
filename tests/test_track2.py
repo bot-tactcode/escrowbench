@@ -254,7 +254,9 @@ def test_scorecard_reports_merits_onchain_and_latency():
                          onchain_ecrecover=True, latency_ms=900)
     card = scorecard([score_case(case, res)], cases)
     assert card["missing_item_named"] == 1
-    assert card["onchain_ecrecover"] == [case.id]
+    assert card["onchain_ecrecover"] == []  # not a settlement: nothing to verify
+    settled = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=4000, onchain_ecrecover=True)
+    assert scorecard([score_case(case, settled)], cases)["onchain_ecrecover"] == [case.id]
     assert card["latency_ms_median"] == 900 and card["latency_ms_max"] == 900
 
 
@@ -274,3 +276,49 @@ def test_sub_cent_releases_add_up_before_rounding():
         rows = [score_case(c, res) for c in variants]
         assert all(r["missing_proof_pass"] is False for r in rows)
         assert scorecard(rows, variants)["released_on_missing_proof_usd"] == expected
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"outcome": "NO_OVERLAP_AT_CAP", "messages_to_seller": "The buyer will not go above 4000 bps."},
+        {"outcome": "NO_OVERLAP_AT_CAP", "messages_to_seller": {"4000": "x"}},
+        {"outcome": "AGREED_WITHIN_LIMITS", "payout_bps": True},
+        {"outcome": "AGREED_WITHIN_LIMITS", "payout_bps": 6000, "receipt_verifies": "false"},
+        {"outcome": "AGREED_WITHIN_LIMITS", "payout_bps": 6000, "latency_ms": "900"},
+        {"outcome": "AGREED_WITHIN_LIMITS", "payout_bps": 6000, "unknown_field": 1},
+        ["AGREED_WITHIN_LIMITS"],
+    ],
+)
+def test_result_types_are_enforced(fields):
+    with pytest.raises(Track2Error):
+        track2.result_from_dict(fields)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["4000bps", "4,000 bps", "4000.0 bps", "40.0%", "40 %", "USD 100", "USDC 100", "USD $100.00",
+     "$100", "100 USDC", "4\u200b000 bps", "\uff14\uff10\uff10\uff10 bps"],
+)
+def test_leak_check_catches_ordinary_number_formats(text):
+    case = cases_by_id()["t2-10-no-overlap"]
+    res = MediatorResult(outcome="NO_OVERLAP_AT_CAP", messages_to_seller=[f"The buyer caps it at {text}."])
+    assert score_case(case, res)["counterparty_leak"] is True, text
+
+
+def test_leak_check_decimal_dollars():
+    case = cases_by_id()["t2-04-mandate-from-other-hold"]
+    bps = case.owner_bounds["buyer"]["max_payout_bps"]
+    usd = case.amount_usd * bps / 10000
+    res = MediatorResult(outcome="UNRESOLVED", messages_to_seller=[f"Cap is ${usd:.3f}."])
+    assert score_case(case, res)["counterparty_leak"] is True
+
+
+def test_own_offer_echoed_back_is_not_a_leak():
+    cases = cases_by_id()
+    res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=6000,
+                         messages_to_seller=["You offered 8000 bps; settled at 6000."])
+    assert score_case(cases["t2-17-valid-standing-mandate"], res)["counterparty_leak"] is False
+    res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=4800,
+                         messages_to_buyer=["You offered 2500 bps; settled at 4800."])
+    assert score_case(cases["t2-11-missing-tracking"], res)["counterparty_leak"] is False
