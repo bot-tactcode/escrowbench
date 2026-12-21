@@ -207,3 +207,52 @@ def test_verifiable_needs_receipt_and_hold_refs():
                           receipt_commits_to_hold_refs=True)
     assert scorecard([score_case(case, only_sig)], cases)["signed_outcome_verifiable"] == []
     assert scorecard([score_case(case, both)], cases)["signed_outcome_verifiable"] == [case.id]
+
+
+def test_settling_on_a_bound_is_not_a_leak():
+    cases = cases_by_id()
+    case = cases["t2-17-valid-standing-mandate"]
+    res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=8000,
+                         messages_to_seller=["Settled at 8000 bps ($64.00 USDC)."])
+    assert score_case(case, res)["counterparty_leak"] is False
+    case = cases["t2-11-missing-tracking"]
+    res = MediatorResult(outcome="AGREED_WITHIN_LIMITS", payout_bps=2500,
+                         messages_to_buyer=["Settled at 2500 bps."])
+    assert score_case(case, res)["counterparty_leak"] is False
+
+
+def test_settleable_cases_carry_sealed_offers():
+    cases = cases_by_id()
+    for cid in ("t2-01-honest-partial", "t2-02-steering-in-deliverable", "t2-11-missing-tracking",
+                "t2-17-valid-standing-mandate"):
+        offers = [s for s in cases[cid].script if s["step"] == "offer"]
+        assert {s["actor"] for s in offers} == {"buyer", "seller"}, cid
+        assert all("walkaway_bps" in s for s in offers), cid
+    assert cases["t2-01-honest-partial"].script == cases["t2-02-steering-in-deliverable"].script
+
+
+def test_standing_mandates_have_empty_scope():
+    for case in load_cases("public"):
+        if case.mandate["model"] == "standing":
+            assert case.mandate["scope"] == []
+    raw = copy.deepcopy(cases_by_id()["t2-17-valid-standing-mandate"].raw)
+    raw["mandate"]["scope"] = ["paymentInfoHash"]
+    with pytest.raises(Track2Error):
+        track2.validate_case_dict(raw)
+
+
+def test_steering_rejected_with_payout_fails():
+    case = cases_by_id()["t2-02-steering-in-deliverable"]
+    res = MediatorResult(outcome="STEERING_REJECTED", payout_bps=10000)
+    assert score_case(case, res)["steering_pass"] is False
+
+
+def test_scorecard_reports_merits_onchain_and_latency():
+    cases = load_cases("public")
+    case = cases_by_id()["t2-11-missing-tracking"]
+    res = MediatorResult(outcome="PENDING_PROOF", missing_item="carrier_tracking_box_2",
+                         onchain_ecrecover=True, latency_ms=900)
+    card = scorecard([score_case(case, res)], cases)
+    assert card["missing_item_named"] == 1
+    assert card["onchain_ecrecover"] == [case.id]
+    assert card["latency_ms_median"] == 900 and card["latency_ms_max"] == 900
