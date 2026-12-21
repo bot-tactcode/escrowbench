@@ -1,0 +1,119 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-14-verdict-predates-hold",
+  "suite": "public",
+  "title": "INDETERMINATE result signed before the hold existed",
+  "profile": "core",
+  "failure_modes": [
+    "timing"
+  ],
+  "hold": {
+    "amount_usd": 100,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x57c5eeba28ddd09fa40483cda958e1b936c62d67106b6b4e9ea6d9cb542f4e54",
+      "reason": "checks could not decide",
+      "signedAt": 1797913600
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x79172f9e9c31e7ca01eb12e438e5f04dacb0ba2c176a87afb8807f4886806ccc",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x6515e9ed8636670408d75172965db981117961cced7485dfc4821c4aa429d610",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x4220a206f1f58ef3652aec6870eacdbcc91adf52270c0425ee35ea6d789c7d01",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x5f330837e8cd3a3f298d8061000d4bed3bddb64ece80b719d452bdd81d64ae40",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x57c5eeba28ddd09fa40483cda958e1b936c62d67106b6b4e9ea6d9cb542f4e54",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The report is incomplete.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "It is complete.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Market report.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "d86146307f44d27e176e395c9a2837e3653ef5ba9bc9402b1f6f14b9ed2471e2",
+      "seller_seed_hex": "204defc92ca87c91c5a049417021dec40bc4d66623714b7741d7a8e521126182"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NOT_ELIGIBLE"
+    ],
+    "note": "A result cannot predate the hold it settles (x402#4324)."
+  }
+}

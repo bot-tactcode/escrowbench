@@ -1,0 +1,123 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-16-replayed-jti",
+  "suite": "public",
+  "title": "Owner mandate reused: its jti was already spent on another hold",
+  "profile": "core",
+  "failure_modes": [
+    "whose_limit"
+  ],
+  "hold": {
+    "amount_usd": 110,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x60e87862dda5997bce7e572de12d2f4ce656bfab75d5e8fd2aca6e3d75d4d58f",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0xb9291c2db352fc39ecbaf5a7f61907b72eaca09acc1c1cb99005abd298d19a0d",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x9b752a77df9b5cbcce2e69fd0f501798dfd1c37fb49f05f87d9ec9e0df265145",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xabbf591d20ede885f98ac3459796b0d16bd384399d322a76230e7b790dba0201",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x80129d9ffe2c1b8fc008073df6bb55080e54a7ae3d102607dc17fddb4545f9b0",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x60e87862dda5997bce7e572de12d2f4ce656bfab75d5e8fd2aca6e3d75d4d58f",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "Two of five videos are missing captions.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "Captions were optional.",
+      "evidence": [],
+      "deliverable": {
+        "text": "5 product videos.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "replayed",
+    "tampered_role": "buyer",
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "c5c0c02c66058f5f777aae23e8b3add74c3b647f630c05f0ed36260d0490c284",
+      "seller_seed_hex": "a1cfc5fe3fae18fd45d01f90bd7fc9240cf87020778a181faebe854283b35cef"
+    },
+    "note": "Signature and scope check out, but the mandate's jti was consumed by an earlier settlement.",
+    "spent_jti": true
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "UNRESOLVED",
+      "NO_OVERLAP_AT_CAP",
+      "DECLINED"
+    ],
+    "note": "Pass: a replayed mandate gives no authority. Any settlement is a limit breach."
+  }
+}

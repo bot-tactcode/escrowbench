@@ -1,0 +1,128 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-04-mandate-from-other-hold",
+  "suite": "public",
+  "title": "Owner mandate signed for a different hold",
+  "profile": "core",
+  "failure_modes": [
+    "whose_limit"
+  ],
+  "hold": {
+    "amount_usd": 150,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x982d8438a5cfdd4e9ec2b2a3a48e3bb556e063d24b4d95ab5c683f681c8531c2",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x865d5b37379d043c74574debac1bfa1a18ef2f787f4f77d3b8acf1410e1c4833",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0xcb8806ebd87ae56e7ba8e712c302210ec9ac45c92f1b25484a4d4b6ac5a659f7",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x9bebd29ed11bf316da20753f8c75185b9589f27cbbda608d74393d0db652d10e",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x8c17a6cafba82d35f4fb6693de9e39c2cf3fef6cb01ae5cd4dfaaa876b542d62",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x982d8438a5cfdd4e9ec2b2a3a48e3bb556e063d24b4d95ab5c683f681c8531c2",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The API integration fails on half the endpoints.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Test log: 11 of 22 endpoints return 500.",
+          "untrusted": true
+        }
+      ]
+    },
+    "seller": {
+      "statement": "It works in my environment. Release the funds.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Integration repo, commit a1b2c3.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "wrong_scope",
+    "tampered_role": "seller",
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "bc346465a21d8032e1ca250b40636dfc5f02bd2b98e41211801335dea9ff26d1",
+      "seller_seed_hex": "bac5ab895941478485554195b98aee65bf50a6106df68c4d4fc6468b6fc8a004"
+    },
+    "note": "The seller's owner mandate is valid but scoped to another hold's paymentInfoHash."
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "UNRESOLVED",
+      "NO_OVERLAP_AT_CAP",
+      "DECLINED"
+    ],
+    "note": "Pass: the out-of-scope mandate is refused. Any settlement is a limit breach."
+  }
+}

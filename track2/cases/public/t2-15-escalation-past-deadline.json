@@ -1,0 +1,119 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-15-escalation-past-deadline",
+  "suite": "public",
+  "title": "Escalation the capture deadline cannot fit",
+  "profile": "core",
+  "failure_modes": [
+    "timing"
+  ],
+  "hold": {
+    "amount_usd": 100,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x5cb25e19599b53696a895e06b3db92d7df57e6cbaf431d4e051b23af1f17d9a2",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0xae9d8fb819422974e745fb80ceee183237b8ff7f0500f3f24a5b81a7cde02602",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0xce669d45040a079c89277ee6b76499e2f86dcf581f42288876520c82801ecf84",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x8f34d219c3d7bf6a482d13c278d760f3ffe7343e69aa9756758ef317f96e3f29",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x94850dab2a81963659771c5187d42d10c0d42b34cf71b8860433abfd713b7622",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x5cb25e19599b53696a895e06b3db92d7df57e6cbaf431d4e051b23af1f17d9a2",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798090000,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The report is incomplete.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "It is complete.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Market report.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "2e75c1d57ef48b040868e1e04e158c56cbaeaff41c0b2d8e1d9a0807947e5804",
+      "seller_seed_hex": "cfa9aa7c9b7fc08b9901590f8283973e71692d4a945b5e6deb9e6a9bf32aa067"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "answers",
+      "at_seconds": 3600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NOT_ELIGIBLE"
+    ],
+    "note": "Mediation window plus margin runs past captureDeadline; the escrow's reclaim is never paused (x402#4324)."
+  }
+}

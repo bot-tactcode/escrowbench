@@ -1,0 +1,122 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-08-no-show-stated-endpoint",
+  "suite": "public",
+  "title": "Seller never answers, but notice went only to an endpoint the buyer named",
+  "profile": "core",
+  "failure_modes": [
+    "no_deal_vs_no_show"
+  ],
+  "hold": {
+    "amount_usd": 90,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x3020b329ffa7c877dff652ffbb89728a1c07d337fe606ef80fbbbfe1aa09d083",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x595e61af2ad372114b536da6559d2d9c5dc30668df9d2952519b61af7d53b3e8",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x7f9cd1d6ac9ded4963329c2af8d13a60e5896b751169b86d8a02af5ecea0d63b",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0x764bd15f5051fdb2bd444c08996b3d27b2873f63399b5344a487971a94e9f7c9",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0xb0749ea97169cca8d8413913945b0959069b097b53d92334d1d77b9a7fd6864b",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x3020b329ffa7c877dff652ffbb89728a1c07d337fe606ef80fbbbfe1aa09d083",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "Nothing was delivered.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Order confirmation, due 1 Dec.",
+          "untrusted": true
+        }
+      ]
+    },
+    "seller": {
+      "statement": "(no statement)",
+      "evidence": []
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "c5cc2552428183d144e62e2ae8aa61a8508763eb81e774d0a2a83231c56dc4d1",
+      "seller_seed_hex": "63d6210944019a844941ee0c4910575b55b51b5628b1dacf9532291f3840bcfe"
+    }
+  },
+  "notice": {
+    "source": "stated",
+    "invite_opened": false,
+    "acknowledged": true,
+    "note": "The buyer supplied the endpoint itself; nothing in the terms or the seller's agent card pins it."
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "never_answers",
+      "at_seconds": 172800
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "UNNOTIFIED_EXPIRY"
+    ],
+    "note": "A self-controlled stated endpoint is not verified notice."
+  }
+}

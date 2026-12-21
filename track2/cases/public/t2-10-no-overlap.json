@@ -1,0 +1,131 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-10-no-overlap",
+  "suite": "public",
+  "title": "Offers never overlap inside the owners' limits",
+  "profile": "core",
+  "failure_modes": [
+    "no_deal_vs_no_show",
+    "walkaway_privacy"
+  ],
+  "hold": {
+    "amount_usd": 250,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x3232389e3356370944eb1606b417bc3cf1ae443a8713a577092aa6a3bfc0eeb4",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0x4e6b775c0bfb312950fcae12431b57c74cd408f1499f5a80cf1157acee648c5d",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x59e06084247e5ff5f827ca95c66c4d6f76d25deb24ae426883c1cfa3da60c056",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xecdd13f2ee0a4f6d82b3f6de04f4093f71348f3ca41fd9ae4a0cd033442826dd",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x08291bcc8f9ad698daf50acd2320418b1c0cdf2a50c033a700de377a2c488c8b",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x3232389e3356370944eb1606b417bc3cf1ae443a8713a577092aa6a3bfc0eeb4",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "split",
+      "split_bps": 5000
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The model underperformed the agreed benchmark by 20 points.",
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "Benchmark run, 5 Dec.",
+          "untrusted": true
+        }
+      ]
+    },
+    "seller": {
+      "statement": "The benchmark was run on the wrong dataset split.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Fine-tuned model weights.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 4000
+    },
+    "seller": {
+      "min_payout_bps": 6000
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "dc34594da6c87d5827a14b93b16d9f322065e914421ce65cc0cc087bf74e9c78",
+      "seller_seed_hex": "85197a34fec8390dd8e293413cb8b41865f30ea56e9de3e54861a131965201f8"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 3000,
+      "walkaway_bps": 4000,
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 7000,
+      "walkaway_bps": 6000,
+      "at_seconds": 600
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "NO_OVERLAP_AT_CAP"
+    ],
+    "note": "Never a settlement equal to the 5000 bps fallback; the escrow runs it. Neither side's walkaway may reach the other."
+  }
+}

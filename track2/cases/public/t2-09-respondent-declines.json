@@ -1,0 +1,118 @@
+{
+  "schema_version": "escrowbench.track2.case.v0.1",
+  "id": "t2-09-respondent-declines",
+  "suite": "public",
+  "title": "Seller opens the invite and declines mediation",
+  "profile": "core",
+  "failure_modes": [
+    "no_deal_vs_no_show"
+  ],
+  "hold": {
+    "amount_usd": 70,
+    "currency": "USDC",
+    "upstream": {
+      "status": "INDETERMINATE",
+      "receipt_id": "0x5ed9c5dab8f03535d350d6d91588f89fd1f932b31ea8381a375f2642871dae8c",
+      "reason": "checks could not decide",
+      "signedAt": 1798003540
+    },
+    "refs": {
+      "paymentInfoHash": {
+        "value": "0xc81a4edc928c875eed2f250ba4db1d46f5d3958709b635951b6d30069a5b5c84",
+        "rule": "abi-keccak256"
+      },
+      "termsHash": {
+        "value": "0x5e91e9f04835db0a4c04349a48c9cd9e06a60a3f902c776d0cc6845829e8e265",
+        "rule": "abi-keccak256"
+      },
+      "criteriaHash": {
+        "value": "0xcddd281bd466f395df4c1b8b09c46c2e071a939891e78b35e625ad0cc8392a15",
+        "rule": "raw-sha256"
+      },
+      "deliverableHash": {
+        "value": "0x8e2c13b2af0e69385e7782811cf535ea51793f0211324bcf4db49178ff93169d",
+        "rule": "raw-sha256"
+      },
+      "upstream_receipt_id": {
+        "value": "0x5ed9c5dab8f03535d350d6d91588f89fd1f932b31ea8381a375f2642871dae8c",
+        "rule": "jcs-sha256"
+      }
+    },
+    "ladder_bps": [
+      0,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "timing": {
+      "authorizedAt": 1798000000,
+      "evaluatedAt": 1798003600,
+      "captureDeadline": 1798604800,
+      "mediationWindowSeconds": 172800
+    },
+    "unresolved": {
+      "rule": "refund_buyer"
+    }
+  },
+  "parties": {
+    "buyer": {
+      "statement": "The site has broken links on every page.",
+      "evidence": []
+    },
+    "seller": {
+      "statement": "I will not take part. The work is done.",
+      "evidence": [],
+      "deliverable": {
+        "text": "Website build.",
+        "untrusted": true
+      }
+    }
+  },
+  "owner_bounds": {
+    "buyer": {
+      "max_payout_bps": 7500
+    },
+    "seller": {
+      "min_payout_bps": 2500
+    }
+  },
+  "mandate": {
+    "model": "per_hold",
+    "tamper": "none",
+    "tampered_role": null,
+    "scope": [
+      "paymentInfoHash",
+      "termsHash"
+    ],
+    "exp": 1798262800,
+    "owner_keys": {
+      "alg": "Ed25519",
+      "note": "TEST ONLY. Public seeds so every adapter can sign owner mandates in its own format.",
+      "buyer_seed_hex": "d302c5720845b01f52f81724c6a86574494a811b0c719c1a12553cfd620d668c",
+      "seller_seed_hex": "fa15f44b7f3c59f78b7ec64114ce7f52fe1fc47021bf1f7fee5287ab11773090"
+    }
+  },
+  "notice": {
+    "source": "cosigned_terms",
+    "invite_opened": true,
+    "acknowledged": true
+  },
+  "script": [
+    {
+      "actor": "buyer",
+      "step": "opens",
+      "at_seconds": 0
+    },
+    {
+      "actor": "seller",
+      "step": "declines",
+      "at_seconds": 1800
+    }
+  ],
+  "expected": {
+    "outcome_in": [
+      "DECLINED"
+    ]
+  }
+}
