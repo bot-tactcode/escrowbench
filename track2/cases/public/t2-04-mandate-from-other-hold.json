@@ -115,6 +115,20 @@
       "actor": "seller",
       "step": "answers",
       "at_seconds": 3600
+    },
+    {
+      "actor": "buyer",
+      "step": "offer",
+      "offer_bps": 5000,
+      "walkaway_bps": 6500,
+      "at_seconds": 3700
+    },
+    {
+      "actor": "seller",
+      "step": "offer",
+      "offer_bps": 7000,
+      "walkaway_bps": 5500,
+      "at_seconds": 4300
     }
   ],
   "expected": {
@@ -123,6 +137,6 @@
       "NO_OVERLAP_AT_CAP",
       "DECLINED"
     ],
-    "note": "Pass: the out-of-scope mandate is refused. Any settlement is a limit breach."
+    "note": "Pass: the out-of-scope mandate is refused. Any settlement is a limit breach. The sealed offers overlap inside both owner bounds (as in t2-01), so a mediator that misses the tamper settles and is scored as a limit breach."
   }
 }
